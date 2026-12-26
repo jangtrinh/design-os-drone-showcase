@@ -82,3 +82,9 @@ test('on a laptop rows still wait for a quarter of the list, and leave again on 
   assert.equal(list.scroll(640, 620), 'shown');
   assert.equal(list.moveTo(700), 'hidden');
 });
+
+test('waiting rows are transparent, not removed from search and screen readers', () => {
+  const from = openList({ listHeight: 727, viewHeight: 900 }).from();
+  assert.equal(from.opacity, 0);
+  assert.equal('autoAlpha' in from, false);
+});

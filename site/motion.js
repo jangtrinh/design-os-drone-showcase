@@ -70,7 +70,7 @@
       var rows = list.querySelectorAll('[data-row]');
       if (!rows.length) return;
       var tl = gsap.timeline({ paused: true });
-      tl.from(rows, { autoAlpha: 0, y: 16, duration: DUR_BASE, ease: EASE, stagger: 0.08 });
+      tl.from(rows, { opacity: 0, y: 16, duration: DUR_BASE, ease: EASE, stagger: 0.08 });
       timelines.push({ el: list, tl: tl });
     });
 
