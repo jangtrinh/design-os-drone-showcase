@@ -90,8 +90,8 @@
   // Owner override G: CTA thật của trang là Design:OS, không phải drone chưa
   // có thật — đặc trỏ ra repo, viền trỏ vào colophon (nơi giải thích engine).
   function buildHeroFold(heroEl) {
-    var heroStage = heroEl && heroEl.querySelector('.scrub__stage');
-    if (!heroStage) return;
+    var heroStage = heroEl.querySelector('.scrub__stage');
+    if (!heroStage) return function teardown() {};
     var fold = document.createElement('div');
     fold.className = 'fold grid';
     fold.innerHTML =
@@ -121,21 +121,16 @@
         fold.setAttribute('data-past-intro', past ? 'true' : 'false');
       }
     };
-    // Ticker CHUNG do engine tạo ở lần mount ĐẦU TIÊN. Nếu hàm này chạy trước
-    // đó thì `window.__scrubTicker` còn undefined và việc đăng ký im lặng biến
-    // mất — chờ tới khi nó có rồi mới bám, thay vì chụp một lần rồi thôi.
-    (function attach() {
-      var t = window.__scrubTicker;
-      if (t) t.add(readFoldGate);
-      else window.requestAnimationFrame(attach);
-    })();
+    var ticker = window.__scrubTicker; // engine đã tạo nó khi mount cảnh này
+    ticker.add(readFoldGate);
+    return function teardown() { ticker.remove(readFoldGate); };
   }
 
   // --- TOUR ANNOTATION: cảnh nổ tung, hiện ở frame cuối ----------------------
   // Trả về một hàm teardown() để M3 gọi trước khi mount lại — ngắt ticker,
   // timer, resize listener, ResizeObserver, và gỡ DOM nó đã tạo.
   function buildAnnotation(anatomyEl) {
-    var anatomyStage = anatomyEl && anatomyEl.querySelector('.scrub__stage');
+    var anatomyStage = anatomyEl.querySelector('.scrub__stage');
     if (!anatomyStage) return function teardown() {};
 
     // Toạ độ theo % của KHUNG HÌNH 16:9 gốc, không phải của stage — stage vẽ
@@ -366,7 +361,7 @@
     }
 
     var ticker = window.__scrubTicker;
-    if (ticker) ticker.add(annotationTick);
+    ticker.add(annotationTick);
 
     clampPanels();
 
@@ -396,7 +391,7 @@
     }
 
     return function teardown() {
-      if (ticker) ticker.remove(annotationTick);
+      ticker.remove(annotationTick);
       clearTimer();
       window.removeEventListener('resize', onResize);
       if (ro) ro.disconnect();
@@ -406,28 +401,23 @@
   }
 
   // ---- mount / unmount toàn trang (M3: gọi lại khi vượt ngưỡng 860px) -----
-  var heroUnmount = null, anatomyUnmount = null, modesUnmount = null, annotationTeardown = null;
+  var teardowns = [];
+
+  function mountScene(def, addOn) {
+    if (!def.el) return;
+    teardowns.push(mount(def.el, sceneConfig(def)));
+    if (addOn) teardowns.push(addOn(def.el));
+  }
 
   function mountAll() {
-    if (SCENES.hero.el) {
-      heroUnmount = mount(SCENES.hero.el, sceneConfig(SCENES.hero));
-      buildHeroFold(SCENES.hero.el);
-    }
-    if (SCENES.anatomy.el) {
-      anatomyUnmount = mount(SCENES.anatomy.el, sceneConfig(SCENES.anatomy));
-      annotationTeardown = buildAnnotation(SCENES.anatomy.el);
-    }
-    if (SCENES.modes.el) {
-      modesUnmount = mount(SCENES.modes.el, sceneConfig(SCENES.modes));
-    }
+    mountScene(SCENES.hero, buildHeroFold);
+    mountScene(SCENES.anatomy, buildAnnotation);
+    mountScene(SCENES.modes);
   }
 
   function unmountAll() {
-    if (heroUnmount) heroUnmount();
-    if (anatomyUnmount) anatomyUnmount();
-    if (modesUnmount) modesUnmount();
-    if (annotationTeardown) annotationTeardown();
-    heroUnmount = anatomyUnmount = modesUnmount = annotationTeardown = null;
+    teardowns.forEach(function (teardown) { teardown(); });
+    teardowns = [];
     clearEngineChildren(SCENES.hero.el);
     clearEngineChildren(SCENES.anatomy.el);
     clearEngineChildren(SCENES.modes.el);
