@@ -1,6 +1,6 @@
 {
   "name": "design-os-drone-showcase",
-  "description": "Reference hardware product showcase and scroll-scrub kinematic storytelling engine for the sub-249g OPAH ONE indoor cinewhoop drone.",
+  "description": "A scroll-scrubbed product page you can reuse: film scenes driven by the scroll, an exploded view with part callouts, and a reduced-motion version. The drone it shows, OPAH ONE, is fictional.",
   "version": "1.0.0",
   "author": {
     "name": "Jang Trinh",
@@ -14,14 +14,14 @@
     "drone",
     "scroll-kinematics",
     "industrial-design",
-    "cad-callouts",
+    "part-callouts",
     "design-os"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "DESIGN:OS OPAH ONE Drone Showcase",
-    "shortDescription": "Reference hardware product showcase and scroll-scrub kinematic storytelling engine for the sub-249g OPAH ONE indoor cinewhoop drone.",
-    "longDescription": "Demonstrates how DESIGN:OS combines 2:1 axonometric CAD callouts, scroll-coupled explosion kinematics, acoustic/thrust telemetry tables, and zero-dependency GitHub Pages engineering for physical hardware launches.",
+    "shortDescription": "A scroll-scrubbed product page you can reuse: film scenes driven by the scroll, an exploded view with part callouts, and a reduced-motion version. The drone it shows, OPAH ONE, is fictional.",
+    "longDescription": "A working static page to build from: a script that turns a clip into WebP frames, an engine that draws them as the reader scrolls, part callouts with keyboard support, and stills for readers who turn motion off.",
     "developerName": "DESIGN:OS",
     "category": "Developer Tools",
     "capabilities": [
@@ -31,9 +31,9 @@
     "websiteURL": "https://jangtrinh.github.io/design-os-drone-showcase/",
     "privacyPolicyURL": "https://github.com/jangtrinh/design-os-drone-showcase/blob/main/PRIVACY.md",
     "defaultPrompt": [
-      "Scaffold a hardware launch showcase page with scroll-scrubbed exploded assembly stages and BOM specification tables.",
-      "Generate 2:1 axonometric technical callout diagrams highlighting propulsion ducts, flight controller stack, and mass budget.",
-      "Verify our hardware product page against the DESIGN:OS 10-gate SEO, AEO, and GEO discovery harness."
+      "Turn this product clip into a scroll-scrubbed scene, the way the OPAH ONE page does it.",
+      "Add part callouts to the last frame of my exploded view, with keyboard support.",
+      "Give my scroll scenes a proper prefers-reduced-motion version."
     ],
     "brandColor": "#202020",
     "logo": "./site/images/cover.png"

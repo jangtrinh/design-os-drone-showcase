@@ -2,6 +2,18 @@
 
 All notable changes to `design-os-drone-showcase` are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- With reduced motion on, every scene step now shows its own sharp still. The exploded view used to stay closed with its callouts pointing at empty space, and phones ended each scene in blank screens.
+- List rows stay on screen until you have scrolled past them, and appear on short or heavily zoomed screens where they never did.
+- Rows that have not appeared yet can be found with find-in-page and by screen readers.
+- Rotating a phone no longer adds per-frame work each time.
+
+### Changed
+- The self-check now covers the page, its frames, links and manifests. It runs with the new tests on pull requests and before each deploy.
+- The README, skill, prompts and `llms.txt` describe what the repository contains, and say again that OPAH ONE is fictional.
+
 ## [1.0.0] - 2026-10-14
 
 ### Added

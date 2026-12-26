@@ -13,7 +13,7 @@
    nếu không mount lại. Nghe `matchMedia.change`, KHÔNG nghe `resize` (thanh
    URL trình duyệt ẩn/hiện bắn resize liên tục, mount lại mỗi lần sẽ giật hình
    và rò rỉ). `mountScrubSection` trả `unmount()` nhưng KHÔNG tự dọn DOM nó đã
-   tạo (xem scrub-section.js) — `clearEngineChildren()` dưới đây làm việc đó,
+   tạo (xem scrub-section.js) — `clearScene()` dưới đây làm việc đó,
    chừa lại đúng phần tử `.sr-only` tĩnh của section.
    ========================================================================== */
 (function () {
@@ -23,26 +23,28 @@
   if (typeof mount !== 'function') return; // engine missing: markup stays readable
 
   var mobileMQ = window.matchMedia('(max-width: 860px)');
+  var reducedMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Beat chỉ còn `title` — eyebrow/body/tags đã dọn sạch, vì mọi dữ kiện đó đã
   // có ở hàng .row bên dưới; cảnh cuộn không được nhắc lại lần hai. Owner
   // override: không có dòng mô tả nào đi kèm title, kể cả số 249.
+  // `still`/`stackedStill`: frame dùng khi người xem tắt chuyển động, xem showStills().
   var SCENES = {
     hero: {
       el: document.querySelector('[data-scrub="hero"]'),
-      frames: 'assets/hero/', framesLQ: 'assets/hero-lq/', frameCount: 96,
+      frames: 'assets/hero/', framesLQ: 'assets/hero-lq/', frameCount: 96, stackedStill: 0,
       beats: [
-        { title: '249', range: [0, 50] },
-        { title: 'Hits a wall.\nBounces back.\nKeeps flying.', range: [50, 95] }
+        { title: '249', range: [0, 50], still: 0 },
+        { title: 'Hits a wall.\nBounces back.\nKeeps flying.', range: [50, 95], still: 95 }
       ]
     },
     anatomy: {
       el: document.querySelector('[data-scrub="anatomy"]'),
-      frames: 'assets/explode/', framesLQ: 'assets/explode-lq/', frameCount: 151,
+      frames: 'assets/explode/', framesLQ: 'assets/explode-lq/', frameCount: 151, stackedStill: 150,
       beats: [
-        { title: 'One solid shell,\nseen from outside.', range: [0, 55] },
-        { title: '38 parts.\nNone wasted.', range: [55, 112] },
-        { range: [112, 150] } // không title — chú thích chiếm khung, chữ biến mất hẳn
+        { title: 'One solid shell,\nseen from outside.', range: [0, 55], still: 0 },
+        { title: '38 parts.\nNone wasted.', range: [55, 112], still: 112 },
+        { range: [112, 150], still: 150 } // không title — chú thích chiếm khung, chữ biến mất hẳn
       ]
     },
     // Owner override huỷ bản ::after dữ kiện dưới mode word (T4.3 cũ) — không
@@ -51,11 +53,11 @@
     // hai lần trên phim.
     modes: {
       el: document.querySelector('[data-scrub="modes"]'),
-      frames: 'assets/fly/', framesLQ: 'assets/fly-lq/', frameCount: 96,
+      frames: 'assets/fly/', framesLQ: 'assets/fly-lq/', frameCount: 96, stackedStill: 0,
       beats: [
-        { title: 'CINE', range: [0, 31] },
-        { title: 'NORMAL', range: [32, 63] },
-        { title: 'SPORT', range: [64, 95] }
+        { title: 'CINE', range: [0, 31], still: 0 },
+        { title: 'NORMAL', range: [32, 63], still: 47 },
+        { title: 'SPORT', range: [64, 95], still: 95 }
       ]
     }
   };
@@ -76,12 +78,49 @@
   // ticker/cache) — gọi lại mount() trên section chưa dọn sẽ CHỒNG một bộ
   // stage/progress/route/story thứ hai. Dọn mọi con TRỪ .sr-only (nội dung
   // tĩnh của section, không phải engine dựng, phải giữ nguyên qua mọi lần
-  // mount lại).
-  function clearEngineChildren(el) {
+  // mount lại). Dấu engine ghi lên chính section cũng phải gỡ: còn is-painted
+  // thì poster bị ẩn, còn data-armed thì tour chú thích chạy ở cảnh chưa tới.
+  function clearScene(el) {
     if (!el) return;
+    el.classList.remove('is-painted');
+    el.removeAttribute('data-armed');
+    el.style.removeProperty('--scrub-progress');
     Array.prototype.slice.call(el.children).forEach(function (child) {
       if (!child.classList.contains('sr-only')) el.removeChild(child);
     });
+  }
+
+  // --- TẮT CHUYỂN ĐỘNG: mỗi beat một ảnh tĩnh --------------------------------
+  // Khi đó engine không nạp frame nào, chỉ giữ poster (frame đầu, tầng LQ):
+  // cảnh tháo rời không bao giờ hiện ra và chấm chú thích trỏ vào khoảng trống.
+  // Nên đổi poster theo beat đang đọc.
+  function showStills(def) {
+    var poster = def.el.querySelector('.scrub__poster');
+    var dir = sceneConfig(def).frames;
+    var beats = def.beats;
+    var shown = null;
+    function read() {
+      var p = parseFloat(def.el.style.getPropertyValue('--scrub-progress')) || 0;
+      // Khổ hẹp: chữ xếp dưới ảnh, cả cảnh chỉ có một ảnh (MOBILE-SPEC M6).
+      var still = mobileMQ.matches
+        ? def.stackedStill
+        : beats[Math.min(beats.length - 1, Math.floor(p * beats.length))].still;
+      if (still === shown) return;
+      shown = still;
+      var img = new Image(); // nạp xong mới đổi, ảnh cũ ở lại trong lúc chờ
+      img.onload = function () {
+        if (still !== shown) return;
+        poster.src = img.src;
+        def.el.setAttribute('data-still', still);
+      };
+      img.src = dir + String(still + 1).padStart(4, '0') + '.webp';
+    }
+    var ticker = window.__scrubTicker;
+    ticker.add(read);
+    return function teardown() {
+      ticker.remove(read);
+      def.el.removeAttribute('data-still');
+    };
   }
 
   // --- HERO FOLD: dải bằng chứng + CTA neo đáy stage -------------------------
@@ -90,8 +129,8 @@
   // Owner override G: CTA thật của trang là Design:OS, không phải drone chưa
   // có thật — đặc trỏ ra repo, viền trỏ vào colophon (nơi giải thích engine).
   function buildHeroFold(heroEl) {
-    var heroStage = heroEl && heroEl.querySelector('.scrub__stage');
-    if (!heroStage) return;
+    var heroStage = heroEl.querySelector('.scrub__stage');
+    if (!heroStage) return function teardown() {};
     var fold = document.createElement('div');
     fold.className = 'fold grid';
     fold.innerHTML =
@@ -121,21 +160,16 @@
         fold.setAttribute('data-past-intro', past ? 'true' : 'false');
       }
     };
-    // Ticker CHUNG do engine tạo ở lần mount ĐẦU TIÊN. Nếu hàm này chạy trước
-    // đó thì `window.__scrubTicker` còn undefined và việc đăng ký im lặng biến
-    // mất — chờ tới khi nó có rồi mới bám, thay vì chụp một lần rồi thôi.
-    (function attach() {
-      var t = window.__scrubTicker;
-      if (t) t.add(readFoldGate);
-      else window.requestAnimationFrame(attach);
-    })();
+    var ticker = window.__scrubTicker; // engine đã tạo nó khi mount cảnh này
+    ticker.add(readFoldGate);
+    return function teardown() { ticker.remove(readFoldGate); };
   }
 
   // --- TOUR ANNOTATION: cảnh nổ tung, hiện ở frame cuối ----------------------
   // Trả về một hàm teardown() để M3 gọi trước khi mount lại — ngắt ticker,
   // timer, resize listener, ResizeObserver, và gỡ DOM nó đã tạo.
   function buildAnnotation(anatomyEl) {
-    var anatomyStage = anatomyEl && anatomyEl.querySelector('.scrub__stage');
+    var anatomyStage = anatomyEl.querySelector('.scrub__stage');
     if (!anatomyStage) return function teardown() {};
 
     // Toạ độ theo % của KHUNG HÌNH 16:9 gốc, không phải của stage — stage vẽ
@@ -204,7 +238,7 @@
     // ---- máy trạng thái -----------------------------------------------
     // M4: mobile giờ tương tác đầy đủ như desktop (tour tự chạy, chạm để khoá)
     // — chỉ khác GIAO DIỆN panel (chung, neo đáy, thay vì bám theo chấm).
-    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduced = reducedMQ.matches;
 
     var phase = 'hidden';   // 'hidden' | 'touring' — chỉ điều khiển việc CHẤM có hiện không
     var activeIdx = -1;
@@ -333,7 +367,10 @@
     function annotationTick() {
       var p = parseFloat(anatomyEl.style.getPropertyValue('--scrub-progress')) || 0;
       var armed = anatomyEl.getAttribute('data-armed') === 'true';
-      var shouldReveal = armed && p >= 0.88;
+      // Tắt chuyển động: đợi đúng ảnh tĩnh mà toạ độ các chấm được đo trên đó.
+      var shouldReveal = armed && (reduced
+        ? anatomyEl.getAttribute('data-still') === String(SCENES.anatomy.stackedStill)
+        : p >= 0.88);
 
       if (shouldReveal && phase !== 'touring') {
         phase = 'touring';
@@ -366,7 +403,7 @@
     }
 
     var ticker = window.__scrubTicker;
-    if (ticker) ticker.add(annotationTick);
+    ticker.add(annotationTick);
 
     clampPanels();
 
@@ -396,7 +433,7 @@
     }
 
     return function teardown() {
-      if (ticker) ticker.remove(annotationTick);
+      ticker.remove(annotationTick);
       clearTimer();
       window.removeEventListener('resize', onResize);
       if (ro) ro.disconnect();
@@ -406,31 +443,27 @@
   }
 
   // ---- mount / unmount toàn trang (M3: gọi lại khi vượt ngưỡng 860px) -----
-  var heroUnmount = null, anatomyUnmount = null, modesUnmount = null, annotationTeardown = null;
+  var teardowns = [];
+
+  function mountScene(def, addOn) {
+    if (!def.el) return;
+    teardowns.push(mount(def.el, sceneConfig(def)));
+    if (addOn) teardowns.push(addOn(def.el));
+    if (reducedMQ.matches) teardowns.push(showStills(def));
+  }
 
   function mountAll() {
-    if (SCENES.hero.el) {
-      heroUnmount = mount(SCENES.hero.el, sceneConfig(SCENES.hero));
-      buildHeroFold(SCENES.hero.el);
-    }
-    if (SCENES.anatomy.el) {
-      anatomyUnmount = mount(SCENES.anatomy.el, sceneConfig(SCENES.anatomy));
-      annotationTeardown = buildAnnotation(SCENES.anatomy.el);
-    }
-    if (SCENES.modes.el) {
-      modesUnmount = mount(SCENES.modes.el, sceneConfig(SCENES.modes));
-    }
+    mountScene(SCENES.hero, buildHeroFold);
+    mountScene(SCENES.anatomy, buildAnnotation);
+    mountScene(SCENES.modes);
   }
 
   function unmountAll() {
-    if (heroUnmount) heroUnmount();
-    if (anatomyUnmount) anatomyUnmount();
-    if (modesUnmount) modesUnmount();
-    if (annotationTeardown) annotationTeardown();
-    heroUnmount = anatomyUnmount = modesUnmount = annotationTeardown = null;
-    clearEngineChildren(SCENES.hero.el);
-    clearEngineChildren(SCENES.anatomy.el);
-    clearEngineChildren(SCENES.modes.el);
+    teardowns.forEach(function (teardown) { teardown(); });
+    teardowns = [];
+    clearScene(SCENES.hero.el);
+    clearScene(SCENES.anatomy.el);
+    clearScene(SCENES.modes.el);
   }
 
   mountAll();
@@ -438,10 +471,10 @@
   // M3: mount lại CHỈ khi thật sự vượt ngưỡng breakpoint — nghe sự kiện
   // `change` của matchMedia, KHÔNG nghe `resize` (thanh URL ẩn/hiện trên
   // mobile bắn resize liên tục; mount lại mỗi lần sẽ giật hình và rò rỉ).
-  function onBreakpointCross() { unmountAll(); mountAll(); }
-  if (typeof mobileMQ.addEventListener === 'function') {
-    mobileMQ.addEventListener('change', onBreakpointCross);
-  } else if (typeof mobileMQ.addListener === 'function') {
-    mobileMQ.addListener(onBreakpointCross); // Safari cũ chưa có addEventListener trên MediaQueryList
-  }
+  // Bật/tắt giảm chuyển động khi trang đang mở cũng đi đường này.
+  function remount() { unmountAll(); mountAll(); }
+  [mobileMQ, reducedMQ].forEach(function (mq) {
+    if (typeof mq.addEventListener === 'function') mq.addEventListener('change', remount);
+    else if (typeof mq.addListener === 'function') mq.addListener(remount); // Safari cũ
+  });
 })();

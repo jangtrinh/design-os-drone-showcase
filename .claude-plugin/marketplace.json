@@ -1,7 +1,7 @@
 {
   "name": "design-os-drone-showcase",
   "metadata": {
-    "description": "Reference hardware product showcase and scroll-scrub kinematic storytelling engine for the sub-249g OPAH ONE indoor cinewhoop drone."
+    "description": "A scroll-scrubbed product page you can reuse: film scenes driven by the scroll, an exploded view with part callouts, and a reduced-motion version. The drone it shows, OPAH ONE, is fictional."
   },
   "owner": {
     "name": "Jang Trinh"

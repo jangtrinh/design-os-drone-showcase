@@ -70,7 +70,7 @@
       var rows = list.querySelectorAll('[data-row]');
       if (!rows.length) return;
       var tl = gsap.timeline({ paused: true });
-      tl.from(rows, { autoAlpha: 0, y: 16, duration: DUR_BASE, ease: EASE, stagger: 0.08 });
+      tl.from(rows, { opacity: 0, y: 16, duration: DUR_BASE, ease: EASE, stagger: 0.08 });
       timelines.push({ el: list, tl: tl });
     });
 
@@ -92,22 +92,29 @@
       timelines.push({ el: el, tl: tl });
     });
 
-    // IntersectionObserver thay ScrollTrigger: play khi phần tử vào khung,
-    // reverse khi rời khung — đúng hành vi 'play none none reverse' cũ.
-    // threshold 0.25 + rootMargin âm ở đáy: kích hoạt sớm một chút trước khi
-    // phần tử chạm hẳn mép dưới thật của viewport, không phải đợi đến giây
-    // cuối mới bắt đầu dựng chữ lên.
+    // IntersectionObserver thay ScrollTrigger, giữ đúng 'play none none reverse':
+    // cuộn qua rồi thì chữ ở lại, chỉ cuộn ngược lên trên điểm vào mới thu về.
+    // Ngưỡng là 1/4 phần tử; phần tử cao hơn màn hình (điện thoại, trang phóng
+    // to) thì tính 1/4 màn hình, vì 1/4 của nó có thể không bao giờ lọt vừa.
+    function isIn(entry) {
+      var box = entry.boundingClientRect;
+      if (box.top < 0) return true;
+      if (!entry.isIntersecting) return false;
+      var screen = entry.rootBounds ? entry.rootBounds.height : window.innerHeight; // null khi nằm trong iframe khác origin
+      return entry.intersectionRatio >= 0.25 || entry.intersectionRect.height >= 0.25 * screen;
+    }
+    // rootMargin âm ở đáy: đợi phần tử qua khỏi mép dưới một chút rồi mới dựng chữ.
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        for (var i = 0; i < timelines.length; i++) {
-          if (timelines[i].el !== entry.target) continue;
-          if (entry.isIntersecting) timelines[i].tl.play();
-          else timelines[i].tl.reverse();
-          break;
-        }
+        timelines.forEach(function (t) {
+          if (t.el !== entry.target) return;
+          if (isIn(entry)) t.tl.play();
+          else t.tl.reverse();
+        });
       });
-    }, { threshold: 0.25, rootMargin: '0px 0px -10% 0px' });
+    }, { threshold: [0, 0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3], rootMargin: '0px 0px -10% 0px' });
 
     timelines.forEach(function (t) { io.observe(t.el); });
+    return function () { io.disconnect(); };
   });
 })();

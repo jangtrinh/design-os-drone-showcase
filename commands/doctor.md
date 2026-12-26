@@ -3,7 +3,7 @@ description: Diagnose DESIGN:OS OPAH ONE Drone Showcase installation, plugin man
 allowed-tools: Bash, Read, Glob
 ---
 
-# `design-os-drone-showcase` `/doctor` Diagnostics
+# `design-os-drone-showcase` diagnostics
 
 Run a read-only diagnostic check of the `design-os-drone-showcase` installation and repository health. Do **not** modify, create, or delete any files during this check.
 
@@ -22,4 +22,4 @@ Run a read-only diagnostic check of the `design-os-drone-showcase` installation 
    - Manifest integrity (`.claude-plugin`, `.codex-plugin`, `.agents/plugins`, `.factory-plugin`)
    - Canonical skill (`skills/design-os-drone-showcase/SKILL.md`)
    - Trust & privacy governance (`PRIVACY.md`, `SECURITY.md`, `LICENSE`)
-   - Domain command readiness (`python3 scripts/self_check.py`)
+   - Page and frames (the result of `python3 scripts/self_check.py`)

@@ -1,17 +1,20 @@
 # DESIGN:OS OPAH ONE Drone Showcase (`design-os-drone-showcase`)
 
-**Reference hardware product showcase and scroll-scrub kinematic storytelling engine for the sub-249g OPAH ONE indoor cinewhoop drone.**
+**A scroll-scrubbed product page for a drone called OPAH ONE, built end to end with [DESIGN:OS](https://github.com/jangtrinh/design-os).**
 
-Demonstrates how DESIGN:OS combines 2:1 axonometric CAD callouts, scroll-coupled explosion kinematics, acoustic/thrust telemetry tables, and zero-dependency GitHub Pages engineering for physical hardware launches.
+Three film scenes play as you scroll, an exploded view opens into six part callouts, and every color and size is compiled from one token file. It is a static page: no build step, nothing to install.
+
+> [!NOTE]
+> **OPAH ONE is not a real drone.** Every number on the page (249 g, 31 minutes, 10 km) was written for this demo, so please do not cite them. The footage is AI-generated video made by the author. The frame pipeline, the scroll engine and the checks are real.
 
 <p align="center">
-  <img src="site/images/cover.png" alt="DESIGN:OS OPAH ONE Drone Showcase — 2:1 Axonometric Technical Architecture" width="840">
+  <img src="site/images/cover.png" alt="Line drawing of a quadcopter on a mounting plate" width="840">
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Shield_1.0.0-202020?style=flat-square&labelColor=202020&color=444444" alt="PolyForm Shield 1.0.0 License"></a>
   <img src="https://img.shields.io/badge/Claude_Code_%C2%B7_Codex_%C2%B7_Gemini_%C2%B7_Antigravity-skill-202020?style=flat-square&labelColor=202020&color=444444" alt="Compatible agents">
-  <a href="commands/doctor.md"><img src="https://img.shields.io/badge/diagnostics-%2Fdoctor-202020?style=flat-square&labelColor=202020&color=444444" alt="Doctor command"></a>
+  <a href="commands/doctor.md"><img src="https://img.shields.io/badge/diagnostics-doctor-202020?style=flat-square&labelColor=202020&color=444444" alt="Doctor command"></a>
   <a href="https://jangtrinh.github.io/design-os-drone-showcase/"><img src="https://img.shields.io/badge/live_docs-GitHub_Pages-202020?style=flat-square&labelColor=202020&color=444444" alt="Live GitHub Pages"></a>
   <a href="https://buymeacoffee.com/jangtrinh"><img src="https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=flat-square&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee"></a>
 </p>
@@ -24,75 +27,78 @@ Demonstrates how DESIGN:OS combines 2:1 axonometric CAD callouts, scroll-coupled
 
 ## Why this exists
 
-Hardware and industrial design teams often struggle to present physical engineering rigor on the web without bloated 50MB WebGL bundles that crash mobile browsers. **`design-os-drone-showcase`** proves how lightweight scroll-coupled kinematics, technical isometric diagrams, and structured specification tables deliver Apple-grade hardware storytelling.
+Product pages that move with the scroll usually mean a heavy 3D bundle or a video that cannot be scrubbed smoothly. This page shows a lighter way: WebP frames drawn to a canvas by one 294-line engine that never touches the rest of the page.
 
-| Dimension | Generic AI / Manual Workflow | DESIGN:OS OPAH ONE Drone Showcase (`DESIGN:OS`) |
-| :--- | :--- | :--- |
-| **Page Load & Mobile Perf** | 50MB unoptimized WebGL scenes that freeze mobile Safari | Instant-loading progressive assets and 60fps scroll-scrubbed kinematics |
-| **Engineering Credibility** | Vague marketing adjectives with zero measurable specs | Exact mass budgets (249g), thrust-to-weight tables, and acoustic dB telemetry |
-| **Visual Art Direction** | Inconsistent renders mixed with stock photos | Unified 2:1 axonometric technical line art and high-contrast studio callouts |
-| **AI & Search Indexing** | Canvas-only text invisible to search crawlers and LLMs | Semantic HTML specification tables + `JSON-LD` + `llms.txt` |
-| **Privacy & Telemetry** | Opaque cloud telemetry or unverified third-party APIs | **Zero telemetry** — 100% local execution ([`PRIVACY.md`](PRIVACY.md) audited) |
+| Question | What this page does |
+| :--- | :--- |
+| **How much does it load?** | Two sizes per frame. The 480 px one paints first, the 1600 px one replaces it, and only frames near the current scroll position are fetched. Phones get the small size only. |
+| **What if someone turns motion off?** | Each step of a scene shows one sharp still instead of the film (on a phone, one still per scene). Nothing moves by itself. |
+| **Can search engines and screen readers use it?** | The specs are a real HTML table, the scenes have text equivalents, and the callouts are real buttons. |
+| **Does it track anyone?** | The skill and scripts send no data ([`PRIVACY.md`](PRIVACY.md)). The live page loads one third-party script, the Buy Me a Coffee button. |
 
 ---
 
 ## Quickstart
 
-### 1. Install the plugin or CLI
+### 1. Open the page or install the plugin
 
-**In Claude Code:**
+**See it:** [jangtrinh.github.io/design-os-drone-showcase](https://jangtrinh.github.io/design-os-drone-showcase/)
+
+**Run it locally:**
+
+```bash
+git clone https://github.com/jangtrinh/design-os-drone-showcase.git
+cd design-os-drone-showcase
+python3 -m http.server 4312 --bind 127.0.0.1 --directory site
+```
+
+Then open `http://127.0.0.1:4312`.
+
+**Install the skill in Claude Code:**
 
 ```text
 /plugin marketplace add jangtrinh/design-os-drone-showcase
 /plugin install design-os-drone-showcase@design-os-drone-showcase
 ```
 
-**Or from your terminal (Codex, Gemini CLI, Antigravity, OpenCode, or standalone CLI):**
-
-```bash
-git clone https://github.com/jangtrinh/design-os-drone-showcase.git
-cd design-os-drone-showcase
-python3 scripts/self_check.py
-```
-
 ### 2. Ask in plain English
 
 Open your project in your AI coding agent and describe what you need:
 
-> "Scaffold a hardware launch showcase page with scroll-scrubbed exploded assembly stages and BOM specification tables."
+> "Turn this product clip into a scroll-scrubbed scene, the way the OPAH ONE page does it."
 
-> "Generate 2:1 axonometric technical callout diagrams highlighting propulsion ducts, flight controller stack, and mass budget."
+> "Add part callouts to the last frame of my exploded view, with keyboard support."
 
-> "Verify our hardware product page against the DESIGN:OS 10-gate SEO, AEO, and GEO discovery harness."
+> "Give my scroll scenes a proper prefers-reduced-motion version."
 
 ### 3. Verify your setup
 
 ```bash
 python3 scripts/self_check.py
+node --test
 ```
 
 ---
 
 ## What it makes
 
-Every deliverable produced by `design-os-drone-showcase` is backed by a deterministic verification gate rather than freehand AI guesswork.
-
 <p align="center">
-  <img src="site/images/cover.png" alt="DESIGN:OS OPAH ONE Drone Showcase Output Specimen" width="840"><br>
-  <sub>Prompt: <code>"Scaffold a hardware launch showcase page with scroll-scrubbed exploded assembly stages and BOM specification tables."</code></sub>
+  <img src="docs/demo.gif" alt="Scrolling through the OPAH ONE page: film scenes, an exploded view with part callouts, and static sections" width="840"><br>
+  <sub>Full-quality recording: <a href="docs/demo.mp4">docs/demo.mp4</a></sub>
 </p>
 
-| Deliverable / Mode | Best for | Output Format | Verification Gate |
-| :--- | :--- | :--- | :--- |
-| **Scroll-Scrub Hardware Stage** | Coupling scroll progress to exploded mechanical assembly callouts | `Zero-dependency HTML/CSS/JS` | `60fps scroll & reduced-motion fallback` |
-| **Technical Spec & BOM Ledger** | Presenting mass, power, propulsion, and sensor tolerances clearly | `Semantic HTML + Markdown tables` | `100% unit consistency check` |
-| **AEO/GEO Hardware Index** | Making hardware specs citable by AI answer engines and engineering buyers | `site/llms.txt + JSON-LD` | `10/10 SEO/AEO/GEO harness PASS` |
+| Part you can reuse | Where it lives | How it is checked |
+| :--- | :--- | :--- |
+| **Scroll-scrubbed scene** from any clip | `pipeline/extract-frames.sh`, `site/scrub-section.js`, `site/scrub-section.css` | Self-check counts every frame in both sizes |
+| **Part callouts** on the final frame | `site/page.js`, `site/anno.css` | Tests cover when they appear, with and without motion |
+| **Stills for reduced motion** | `site/page.js` | Tests cover every step on a wide screen and the single still on a phone |
+| **Reveals for static sections** | `site/motion.js` (GSAP and IntersectionObserver) | Tests cover short, tall and zoomed screens |
 
 ---
 
 ## Installation
 
-Choose the setup that matches your AI coding agent. Every option installs the same canonical skill (`skills/design-os-drone-showcase/SKILL.md`) and `/doctor` diagnostic suite.
+Choose the setup that matches your AI coding agent. Every option installs the same skill (`skills/design-os-drone-showcase/SKILL.md`). It works from the files in this repository and clones it when they are not at hand.
 
 ### Claude Code
 
@@ -142,7 +148,7 @@ rm -rf /tmp/design-os-drone-showcase
 python3 scripts/self_check.py
 ```
 
-Or run `/doctor` inside Claude Code / Codex to inspect installed skill paths, plugin manifests, and gate health.
+Or run `/design-os-drone-showcase:doctor` in Claude Code, or `/prompts:design-os-drone-showcase-doctor` in Codex.
 
 **Uninstall:**
 
@@ -156,78 +162,39 @@ rm -rf ~/.claude/skills/design-os-drone-showcase ~/.codex/skills/design-os-drone
 
 ## Usage & Prompt Cookbook
 
-Once installed, `skills/design-os-drone-showcase/SKILL.md` activates automatically when your prompt matches its domain triggers. Browse [`docs/cookbook.md`](docs/cookbook.md) for copy-paste prompt recipes.
+Once installed, the skill activates when your prompt matches its description. [`docs/cookbook.md`](docs/cookbook.md) has prompts to copy.
 
-**Generate & Scaffold**
+> "Turn this product clip into a scroll-scrubbed scene, the way the OPAH ONE page does it."
 
-```text
-"Scaffold a hardware launch showcase page with scroll-scrubbed exploded assembly stages and BOM specification tables."
-```
+> "Add part callouts to the last frame of my exploded view, with keyboard support."
 
-**Audit & Verify**
-
-```text
-"Generate 2:1 axonometric technical callout diagrams highlighting propulsion ducts, flight controller stack, and mass budget."
-```
-
-**Export & Automate**
-
-```text
-"Verify our hardware product page against the DESIGN:OS 10-gate SEO, AEO, and GEO discovery harness."
-```
+> "Give my scroll scenes a proper prefers-reduced-motion version."
 
 ---
 
 ## Commands & Diagnostics
 
-| Command | Environment | What it does |
+| Command | Where | What it does |
 | :--- | :--- | :--- |
-| `/doctor` | Claude Code / Codex | Read-only diagnostic check of installed skill paths, plugin manifests, and runtime prerequisites |
-| `python3 scripts/self_check.py` | Terminal / CI | Deterministic offline verification of manifests, skill contracts, and governance files |
-| `python3 scripts/self_check.py` | Terminal / CI | Verify hardware showcase assets, telemetry specification tables, and AI-Ready delivery gates |
+| `/design-os-drone-showcase:doctor` | Claude Code | Read-only check of the installed skill, manifests and page |
+| `/prompts:design-os-drone-showcase-doctor` | Codex | The same check |
+| `python3 scripts/self_check.py` | Terminal, CI | Checks the page's files, links and frame counts, the manifests and this README's links |
+| `node --test` | Terminal, CI | Tests the scenes, the reveals and the self-check itself |
+| `pipeline/extract-frames.sh clip.mp4 site/assets hero` | Terminal (macOS) | Splits a clip into both frame sizes. Needs `ffmpeg` and `cwebp` |
 
 ---
 
 ## How it works
 
-1. **Intent Routing** — Your AI agent matches your request against `skills/design-os-drone-showcase/SKILL.md` frontmatter triggers.
-2. **Progressive Context Loading** — Only the entry-point `SKILL.md` router loads initially; detailed recipes and scripts load on demand.
-3. **Deterministic Execution** — Domain scripts and contracts execute locally with reproducible inputs and outputs.
-4. **Gate Verification** — `scripts/self_check.py` and domain verifiers (`python3 scripts/self_check.py`) validate the artifact before completion.
-5. **Zero-Telemetry Delivery** — Verified files are written directly to your workspace with zero external network calls.
+| Step | Tool | What it does |
+| :--- | :--- | :--- |
+| Frames | `pipeline/extract-frames.sh` | Splits each clip into 1600 px and 480 px WebP frames, 343 per size |
+| Color | `ui color` | Derives the accent from the drone's interior in the footage |
+| Tokens | `ui tokens compile` | Compiles `design/tokens.json` to `site/tokens.css` |
+| Scroll engine | `ui tenant-scaffold` | Emits the engine unchanged. It reads the page only through its own bounding box |
+| Motion | GSAP 3 and IntersectionObserver | Static sections only; the scenes belong to the engine and CSS |
 
-```text
-User Prompt / CLI Invocation
-            │
-            ▼
-┌───────────────────────────────────────────────┐
-│ skills/design-os-drone-showcase/SKILL.md
-│ Progressive disclosure router & hard rules    │
-└───────────┬───────────────────────────────────┘
-            │ loads on demand
-            ▼
-┌───────────────────────────────────────────────┐
-│ python3 scripts/self_check.py
-│ Deterministic build & contract enforcement    │
-└───────────┬───────────────────────────────────┘
-            │ verifies
-            ▼
-┌───────────────────────────────────────────────┐
-│ python3 scripts/self_check.py + /doctor       │
-│ Zero-telemetry local verification gate        │
-└───────────────────────────────────────────────┘
-```
-
-### What loads when
-
-`design-os-drone-showcase` uses progressive context disclosure so your agent's context window stays fast and focused:
-
-| File | Loaded when |
-| :--- | :--- |
-| `skills/design-os-drone-showcase/SKILL.md` | Always (~100–150 lines) — routing rules, triggers, and execution workflow |
-| `docs/cookbook.md` | When selecting multi-step prompt recipes or domain patterns |
-| `commands/doctor.md` / `prompts/doctor.md` | Only when running `/doctor` diagnostics |
-| `llms.txt` | When indexed by AI answer engines, RAG pipelines, or repo crawlers |
+The `ui` commands come with DESIGN:OS: `npm install -g ease-design`.
 
 ---
 
@@ -249,14 +216,19 @@ design-os-drone-showcase/
 │   └── design-os-drone-showcase/
 │       └── SKILL.md                # Canonical agent skill entrypoint
 ├── commands/
-│   └── doctor.md                   # /doctor diagnostic slash command
+│   └── doctor.md                   # Read-only diagnostic command
 ├── prompts/
 │   └── doctor.md                   # Codex diagnostic prompt mirror
 ├── scripts/
-│   └── self_check.py               # Deterministic repository & skill self-check
-├── docs/
-│   ├── cookbook.md                 # Copy-paste prompt recipes by job
-│   └── llms.txt                    # GEO / LLM discovery index
+│   └── self_check.py               # Offline check of the page, frames and manifests
+├── tests/                          # node --test, no dependencies
+├── site/                           # The deployed page: HTML, CSS, JS, frames, fonts, GSAP
+├── design/
+│   └── tokens.json                 # Source of every color and size
+├── pipeline/
+│   └── extract-frames.sh           # Clip to WebP frames
+├── docs/                           # Prompts, art direction, build and mobile specs, demo recording
+├── licenses/                       # Third-party license texts
 ├── PRIVACY.md                      # Zero-telemetry & local-first privacy commitment
 ├── SECURITY.md                     # Vulnerability disclosure & security policy
 ├── CONTRIBUTING.md                 # Contribution workflow & verification rules
@@ -273,16 +245,19 @@ design-os-drone-showcase/
 
 ### It's working if...
 
-- `python3 scripts/self_check.py` prints `ok: design-os-drone-showcase self-check passed (design-os-drone-showcase)` and exits `0`.
-- `python3 scripts/self_check.py` passes with zero contract or test regressions.
-- Your AI coding agent loads `skills/design-os-drone-showcase/SKILL.md` automatically when given any prompt from [`docs/cookbook.md`](docs/cookbook.md).
-- Network traffic during execution remains zero (guaranteed by [`PRIVACY.md`](PRIVACY.md)).
+- `python3 scripts/self_check.py` ends with `ok: design-os-drone-showcase self-check passed`.
+- `node --test` reports no failures.
+- With reduced motion switched on, the exploded view still appears and nothing moves by itself.
+
+### Limits
+
+- The scene engine keeps asking for a frame that fails to load, so serve the frames from a host you trust.
+- `extract-frames.sh` uses `sysctl` and is written for macOS.
 
 ### When not to use
 
-- Flight-controller C++/Rust firmware development or real-time MAVLink ground-control station software.
-- Purely text-based API libraries with no physical or visual product storytelling surface.
-- Automated PCB autorouting or aerodynamic CFD simulation.
+- A product you can show in one good photo. Scroll scenes cost 1 to 8 MB of frames each.
+- An interactive 3D viewer. These are frames, so the reader cannot turn the object.
 
 ---
 
@@ -314,11 +289,23 @@ Built by [Jang Trịnh](https://www.jang.work/?utm_source=github&utm_medium=read
 
 ---
 
+## Third-party
+
+| What | License |
+| :--- | :--- |
+| [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) | SIL Open Font License 1.1, [`licenses/BE-VIETNAM-PRO-OFL.txt`](licenses/BE-VIETNAM-PRO-OFL.txt) |
+| [Phosphor Icons](https://github.com/phosphor-icons/core) | MIT, [`licenses/PHOSPHOR-MIT.txt`](licenses/PHOSPHOR-MIT.txt) |
+| [GSAP](https://gsap.com) | [GreenSock Standard License](https://gsap.com/standard-license); the header is kept in the minified file |
+
+This repository's own license covers its code and copy, not the assets above and not the AI-generated footage.
+
+---
+
 ## Contributing, Governance & License
 
-- **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) for pull request guidelines and verification gates (`python3 scripts/self_check.py`).
+- **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) for pull request guidelines and checks (`python3 scripts/self_check.py` and `node --test`).
 - **Code of Conduct**: Governed by [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
-- **Security & Privacy**: Zero telemetry — see [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md).
+- **Security & Privacy**: the skill and scripts send no data — see [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md).
 - **Changelog & LLM Index**: Track releases in [`CHANGELOG.md`](CHANGELOG.md) and machine-readable index in [`llms.txt`](llms.txt).
 - **License**: [PolyForm Shield 1.0.0](LICENSE) © [Jang Trinh](https://github.com/jangtrinh). Free to use and modify, including for paid client work; you may not resell it or build a competing product from it.
 
