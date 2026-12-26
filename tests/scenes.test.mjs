@@ -58,3 +58,27 @@ test('switching reduced motion on while the page is open takes effect', () => {
   page.scrollTo('anatomy', 1);
   assert.equal(page.poster('anatomy'), 'assets/explode/0151.webp');
 });
+
+test('callouts wait for the still they were placed on', () => {
+  for (const phone of [false, true]) {
+    const page = openPage({ phone, reduced: true, slowImages: true });
+    const live = () => page.scenes.anatomy.querySelector('.anno').classList.contains('is-live');
+    page.scrollTo('anatomy', 1);
+    page.tick();
+    assert.equal(live(), false, 'the closed drone is still showing');
+    page.finishLoading();
+    page.tick();
+    assert.equal(live(), true);
+  }
+});
+
+test('rebuilding the scenes forgets what the old ones had drawn', () => {
+  const page = openPage();
+  page.scrollTo('anatomy', 1);
+  const scene = page.scenes.anatomy;
+  scene.classList.add('is-painted'); // the engine sets this after its first drawn frame, and it hides the still
+  page.window.IntersectionObserver.prototype.observe = () => {}; // off screen from here on
+  page.setQuery(REDUCED, true);
+  assert.equal(scene.classList.contains('is-painted'), false);
+  assert.notEqual(scene.getAttribute('data-armed'), 'true');
+});

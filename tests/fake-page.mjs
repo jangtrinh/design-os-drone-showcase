@@ -21,13 +21,14 @@ export class FakeElement {
     };
     this.names = names;
     const props = {};
-    this.style = { setProperty: (k, v) => (props[k] = v), getPropertyValue: (k) => props[k] ?? '' };
+    this.style = { setProperty: (k, v) => (props[k] = v), getPropertyValue: (k) => props[k] ?? '', removeProperty: (k) => delete props[k] };
   }
   set className(value) { value.split(/\s+/).filter(Boolean).forEach((n) => this.names.add(n)); }
   get className() { return [...this.names].join(' '); }
   set innerHTML(value) { this.html = value; this.children = []; }
   get innerHTML() { return this.html; }
   get offsetWidth() { return this.rect.width; }
+  removeAttribute(k) { delete this.attributes[k]; }
   setAttribute(k, v) { this.attributes[k] = String(v); }
   getAttribute(k) { return this.attributes[k] ?? null; }
   addEventListener() {}
@@ -54,14 +55,15 @@ export class FakeElement {
 }
 
 /** A window running the real scroll engine and page.js, with a hand-cranked clock and scroll. */
-export function openPage({ phone = false, reduced = false } = {}) {
+export function openPage({ phone = false, reduced = false, slowImages = false } = {}) {
   const queries = {
     '(max-width: 860px)': { matches: phone, listeners: [] },
     '(prefers-reduced-motion: reduce)': { matches: reduced, listeners: [] },
   };
   const scenes = Object.fromEntries(['hero', 'anatomy', 'modes'].map((id) => [id, new FakeElement('section')]));
   const observers = [];
-  let frame = null;
+  let frames = [];
+  const loading = [];
   const root = new FakeElement('html');
 
   const window = {
@@ -69,8 +71,8 @@ export function openPage({ phone = false, reduced = false } = {}) {
     innerHeight: 900,
     addEventListener() {},
     removeEventListener() {},
-    requestAnimationFrame: (fn) => ((frame = fn), 1),
-    cancelAnimationFrame: () => (frame = null),
+    requestAnimationFrame: (fn) => frames.push(fn),
+    cancelAnimationFrame: () => (frames = []),
     setTimeout: () => 0,
     clearTimeout() {},
     getComputedStyle: (el) => el.style,
@@ -79,7 +81,7 @@ export function openPage({ phone = false, reduced = false } = {}) {
       addEventListener: (_type, fn) => queries[query].listeners.push(fn),
     }),
     Image: class {
-      set src(value) { this.url = value; this.onload?.(); }
+      set src(value) { this.url = value; if (slowImages) loading.push(this); else this.onload?.(); }
       get src() { return this.url; }
     },
     IntersectionObserver: class {
@@ -100,11 +102,13 @@ export function openPage({ phone = false, reduced = false } = {}) {
   run('scrub-section.js');
   run('page.js');
 
-  const tick = () => { const fn = frame; frame = null; fn?.(); };
+  const tick = () => { const due = frames; frames = []; due.forEach((fn) => fn()); };
   return {
     scenes,
     window,
     tick,
+    /** With slowImages: every image asked for so far arrives. */
+    finishLoading() { loading.splice(0).forEach((img) => img.onload?.()); },
     poster: (id) => scenes[id].querySelector('.scrub__poster').src,
     /** Scrolls so that scene `id` is `progress` of the way through. */
     scrollTo(id, progress) {

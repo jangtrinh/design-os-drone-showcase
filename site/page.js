@@ -13,7 +13,7 @@
    nếu không mount lại. Nghe `matchMedia.change`, KHÔNG nghe `resize` (thanh
    URL trình duyệt ẩn/hiện bắn resize liên tục, mount lại mỗi lần sẽ giật hình
    và rò rỉ). `mountScrubSection` trả `unmount()` nhưng KHÔNG tự dọn DOM nó đã
-   tạo (xem scrub-section.js) — `clearEngineChildren()` dưới đây làm việc đó,
+   tạo (xem scrub-section.js) — `clearScene()` dưới đây làm việc đó,
    chừa lại đúng phần tử `.sr-only` tĩnh của section.
    ========================================================================== */
 (function () {
@@ -78,9 +78,13 @@
   // ticker/cache) — gọi lại mount() trên section chưa dọn sẽ CHỒNG một bộ
   // stage/progress/route/story thứ hai. Dọn mọi con TRỪ .sr-only (nội dung
   // tĩnh của section, không phải engine dựng, phải giữ nguyên qua mọi lần
-  // mount lại).
-  function clearEngineChildren(el) {
+  // mount lại). Dấu engine ghi lên chính section cũng phải gỡ: còn is-painted
+  // thì poster bị ẩn, còn data-armed thì tour chú thích chạy ở cảnh chưa tới.
+  function clearScene(el) {
     if (!el) return;
+    el.classList.remove('is-painted');
+    el.removeAttribute('data-armed');
+    el.style.removeProperty('--scrub-progress');
     Array.prototype.slice.call(el.children).forEach(function (child) {
       if (!child.classList.contains('sr-only')) el.removeChild(child);
     });
@@ -104,12 +108,19 @@
       if (still === shown) return;
       shown = still;
       var img = new Image(); // nạp xong mới đổi, ảnh cũ ở lại trong lúc chờ
-      img.onload = function () { if (still === shown) poster.src = img.src; };
+      img.onload = function () {
+        if (still !== shown) return;
+        poster.src = img.src;
+        def.el.setAttribute('data-still', still);
+      };
       img.src = dir + String(still + 1).padStart(4, '0') + '.webp';
     }
     var ticker = window.__scrubTicker;
     ticker.add(read);
-    return function teardown() { ticker.remove(read); };
+    return function teardown() {
+      ticker.remove(read);
+      def.el.removeAttribute('data-still');
+    };
   }
 
   // --- HERO FOLD: dải bằng chứng + CTA neo đáy stage -------------------------
@@ -228,7 +239,6 @@
     // M4: mobile giờ tương tác đầy đủ như desktop (tour tự chạy, chạm để khoá)
     // — chỉ khác GIAO DIỆN panel (chung, neo đáy, thay vì bám theo chấm).
     var reduced = reducedMQ.matches;
-    var stacked = reduced && mobileMQ.matches; // một ảnh tĩnh, luôn là frame tháo rời
 
     var phase = 'hidden';   // 'hidden' | 'touring' — chỉ điều khiển việc CHẤM có hiện không
     var activeIdx = -1;
@@ -357,7 +367,10 @@
     function annotationTick() {
       var p = parseFloat(anatomyEl.style.getPropertyValue('--scrub-progress')) || 0;
       var armed = anatomyEl.getAttribute('data-armed') === 'true';
-      var shouldReveal = armed && (stacked || p >= 0.88);
+      // Tắt chuyển động: đợi đúng ảnh tĩnh mà toạ độ các chấm được đo trên đó.
+      var shouldReveal = armed && (reduced
+        ? anatomyEl.getAttribute('data-still') === String(SCENES.anatomy.stackedStill)
+        : p >= 0.88);
 
       if (shouldReveal && phase !== 'touring') {
         phase = 'touring';
@@ -448,9 +461,9 @@
   function unmountAll() {
     teardowns.forEach(function (teardown) { teardown(); });
     teardowns = [];
-    clearEngineChildren(SCENES.hero.el);
-    clearEngineChildren(SCENES.anatomy.el);
-    clearEngineChildren(SCENES.modes.el);
+    clearScene(SCENES.hero.el);
+    clearScene(SCENES.anatomy.el);
+    clearScene(SCENES.modes.el);
   }
 
   mountAll();
