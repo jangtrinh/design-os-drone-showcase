@@ -10,6 +10,8 @@ function openList({ listHeight, viewHeight }) {
   let state = 'waiting';
   let from = null;
   let observer = null;
+  let cleanUp = null;
+  let watching = true;
   const timeline = {
     from: (_rows, vars) => (from = vars),
     play: () => (state = 'shown'),
@@ -19,7 +21,7 @@ function openList({ listHeight, viewHeight }) {
     document: { documentElement: {}, querySelectorAll: (s) => (s === '.row-list' ? [list] : []) },
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
     gsap: {
-      matchMedia: () => ({ add: (query, fn) => query.includes('no-preference') && fn() }),
+      matchMedia: () => ({ add: (query, fn) => query.includes('no-preference') && (cleanUp = fn()) }),
       timeline: () => timeline,
       set() {},
     },
@@ -30,6 +32,7 @@ function openList({ listHeight, viewHeight }) {
         observer = this;
       }
       observe() {}
+      disconnect() { watching = false; }
     },
   };
   context.window = context;
@@ -40,6 +43,7 @@ function openList({ listHeight, viewHeight }) {
   let crossed = 0;
   return {
     from: () => from,
+    turnMotionOff() { cleanUp?.(); return watching; },
     /** Moves the list so its top edge is at `top` px from the top of the screen. */
     moveTo(top) {
       const height = Math.max(0, Math.min(top + listHeight, rootHeight) - Math.max(top, 0));
@@ -57,9 +61,10 @@ function openList({ listHeight, viewHeight }) {
       crossed = now;
       return state;
     },
-    /** Scrolls from `start` to `end` in 10 px steps, the way a reader does. */
+    /** Scrolls from `start` to `end` in 1 px steps, the way a reader does. */
     scroll(start, end) {
-      for (let top = start; top >= end; top -= 10) this.moveTo(top);
+      const step = Math.sign(end - start);
+      for (let top = start; top !== end + step; top += step) this.moveTo(top);
       return state;
     },
   };
@@ -80,11 +85,15 @@ test('on a laptop rows still wait for a quarter of the list, and leave again on 
   const list = openList({ listHeight: 727, viewHeight: 900 });
   assert.equal(list.scroll(900, 640), 'waiting'); // 170 px in, a quarter is 182 px
   assert.equal(list.scroll(640, 620), 'shown');
-  assert.equal(list.moveTo(700), 'hidden');
+  assert.equal(list.scroll(620, 630), 'hidden'); // 180 px in, just under a quarter again
 });
 
 test('waiting rows are transparent, not removed from search and screen readers', () => {
   const from = openList({ listHeight: 727, viewHeight: 900 }).from();
   assert.equal(from.opacity, 0);
   assert.equal('autoAlpha' in from, false);
+});
+
+test('turning motion off stops watching the page', () => {
+  assert.equal(openList({ listHeight: 727, viewHeight: 900 }).turnMotionOff(), false);
 });

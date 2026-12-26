@@ -99,8 +99,9 @@
     function isIn(entry) {
       var box = entry.boundingClientRect;
       if (box.top < 0) return true;
+      if (!entry.isIntersecting) return false;
       var screen = entry.rootBounds ? entry.rootBounds.height : window.innerHeight; // null khi nằm trong iframe khác origin
-      return entry.intersectionRect.height >= 0.25 * Math.min(box.height, screen) - 1;
+      return entry.intersectionRatio >= 0.25 || entry.intersectionRect.height >= 0.25 * screen;
     }
     // rootMargin âm ở đáy: đợi phần tử qua khỏi mép dưới một chút rồi mới dựng chữ.
     var io = new IntersectionObserver(function (entries) {
@@ -111,8 +112,9 @@
           else t.tl.reverse();
         });
       });
-    }, { threshold: [0, 0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25], rootMargin: '0px 0px -10% 0px' });
+    }, { threshold: [0, 0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3], rootMargin: '0px 0px -10% 0px' });
 
     timelines.forEach(function (t) { io.observe(t.el); });
+    return function () { io.disconnect(); };
   });
 })();
