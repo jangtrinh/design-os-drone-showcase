@@ -39,7 +39,7 @@ const breakages = {
   'a font is missing': [drop('site/fonts/be-vietnam-pro-latin-400-normal.woff2'), 'latin-400'],
   'a menu link points nowhere': [swap('site/index.html', 'href="#specs"', 'href="#spec"'), '#spec'],
   'the page states a wrong frame count': [swap('site/index.html', '343 frames', '400 frames'), '400 frames'],
-  'the page states a wrong engine size': [(dir) => appendFileSync(join(dir, 'site/scrub-section.js'), '\n// more\n'), '294'],
+  'the page states a wrong engine size': [(dir) => appendFileSync(join(dir, 'site/scrub-section.js'), '\n// more\n'), '298'],
   'the plugin manifest is missing': [drop('.claude-plugin/plugin.json'), '.claude-plugin/plugin.json'],
   'manifests disagree on the version': [swap('.codex-plugin/plugin.json', '"version": "1.0.0"', '"version": "1.1.0"'), 'version'],
   'a manifest is not an object': [(dir) => writeFileSync(join(dir, '.codex-plugin/plugin.json'), '[]'), '.codex-plugin/plugin.json'],
