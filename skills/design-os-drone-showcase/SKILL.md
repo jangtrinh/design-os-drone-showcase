@@ -1,40 +1,57 @@
 ---
 name: design-os-drone-showcase
-description: "Use when working with DESIGN:OS OPAH ONE Drone Showcase — Reference hardware product showcase and scroll-scrub kinematic storytelling engine for the sub-249g OPAH ONE indoor cinewhoop drone."
+description: "Use when building a scroll-scrubbed product page: turning a clip into WebP frames, driving film scenes with the scroll, adding part callouts to an exploded view, or giving such scenes a reduced-motion version. Works from the OPAH ONE demo page."
 ---
 
-# DESIGN:OS OPAH ONE Drone Showcase (`design-os-drone-showcase`)
+# Scroll-scrubbed product page (`design-os-drone-showcase`)
 
-Demonstrates how DESIGN:OS combines 2:1 axonometric CAD callouts, scroll-coupled explosion kinematics, acoustic/thrust telemetry tables, and zero-dependency GitHub Pages engineering for physical hardware launches.
+The OPAH ONE page is a working example of a static product page whose film scenes follow the scroll. Reuse its files; do not rebuild the engine from memory.
 
-## When to Use
+OPAH ONE is a fictional drone. Never quote its numbers as facts, and never carry them into the user's page.
 
-Activate this skill when the user asks to:
-- `"Scaffold a hardware launch showcase page with scroll-scrubbed exploded assembly stages and BOM specification tables."`
-- `"Generate 2:1 axonometric technical callout diagrams highlighting propulsion ducts, flight controller stack, and mass budget."`
-- `"Verify our hardware product page against the DESIGN:OS 10-gate SEO, AEO, and GEO discovery harness."`
+## Get the files
 
-## Progressive Disclosure Routing (`What loads when`)
+If `site/scrub-section.js` is not in the current checkout, clone the repository into a temporary folder and copy from there:
 
-1. **Always Loaded**: `skills/design-os-drone-showcase/SKILL.md` (this router — keeps context lean).
-2. **On Demand — Prompt Recipes**: Load `docs/cookbook.md` when selecting multi-step workflows or copy-paste prompt templates.
-3. **On Demand — Diagnostics**: Load `commands/doctor.md` or run `python3 scripts/self_check.py` when verifying installation or troubleshooting.
-4. **On Demand — Ecosystem Discovery**: Load `llms.txt` when cross-referencing companion `DESIGN:OS` engines.
+```bash
+git clone --depth 1 https://github.com/jangtrinh/design-os-drone-showcase.git
+```
 
-## Core Execution Workflow
+| Need | File |
+| :--- | :--- |
+| Clip to frames | `pipeline/extract-frames.sh` |
+| Scene engine and its layout | `site/scrub-section.js`, `site/scrub-section.css` |
+| Scene setup, part callouts, stills for reduced motion | `site/page.js`, `site/anno.css` |
+| Reveals for static sections | `site/motion.js` |
+| Phone and reduced-motion layout rules | `site/scrub-type.css` |
 
-1. **Inspect Context**: Read the target repository or workspace constraints before mutating files.
-2. **Execute Deterministically**: Run `python3 scripts/self_check.py` or `python3 scripts/self_check.py` rather than guessing outputs freehand.
-3. **Verify Quality Gates**: Run `python3 scripts/self_check.py` and confirm zero errors before reporting completion.
+## Build a scene
 
-## Quality Bar & Anti-Scope
+1. Extract the frames: `pipeline/extract-frames.sh clip.mp4 site/assets <scene>`. It writes `assets/<scene>/` (1600 px) and `assets/<scene>-lq/` (480 px), and prints the frame count. It needs `ffmpeg` and `cwebp`, and runs on macOS.
+2. Add an empty `<section>` with a text equivalent in an `.sr-only` element.
+3. Mount it. Ranges are frame indexes counted from 0, and the steps share the scroll evenly:
 
-### It's working if...
-- `python3 scripts/self_check.py` exits `0`.
-- Outputs match the `DESIGN:OS` 2:1 axonometric B&W art direction and deterministic verification gates.
-- Execution remains 100% local with zero external telemetry (`PRIVACY.md`).
+   ```js
+   const unmount = mountScrubSection(section, {
+     frames: 'assets/hero/', framesLQ: 'assets/hero-lq/', frameCount: 96,
+     beats: [{ title: 'First step', range: [0, 50] }, { title: 'Second step', range: [50, 95] }],
+   });
+   ```
 
-### When NOT to use
-- Flight-controller C++/Rust firmware development or real-time MAVLink ground-control station software.
-- Purely text-based API libraries with no physical or visual product storytelling surface.
-- Automated PCB autorouting or aerodynamic CFD simulation.
+4. Leave the engine file unchanged. Everything specific to the page belongs next to it, as in `site/page.js`.
+
+## Rules that are easy to miss
+
+- **Reduced motion:** the engine then loads no film and keeps the first frame. Give every step its own still, as `showStills()` does, or the exploded view never appears.
+- **Callouts** are placed in percent of the 16:9 frame, for one frame only. Show them only while that frame is on screen.
+- **Rebuilding on a breakpoint:** call every teardown first, including the ones for what you added.
+- **Lists taller than the screen:** a reveal that waits for a share of the element may never fire. See `isIn()` in `site/motion.js`.
+
+## Before you say it is done
+
+Open the page and check, on a desktop size and a phone size: the first and last frame of every scene, Tab through the callouts, and the whole page with reduced motion on. In this repository also run `python3 scripts/self_check.py` and `node --test`.
+
+## When not to use
+
+- The reader needs to turn the object: use a real 3D viewer.
+- One good photo tells the story: each scene costs 1 to 8 MB of frames.

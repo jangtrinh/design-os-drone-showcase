@@ -1,32 +1,22 @@
-# `design-os-drone-showcase` Prompt & CLI Cookbook
+# Prompts for `design-os-drone-showcase`
 
-Copy-paste recipes for **DESIGN:OS OPAH ONE Drone Showcase** (`skills/design-os-drone-showcase/SKILL.md`).
+Copy one into your coding agent with the skill installed. The skill itself is in [`skills/design-os-drone-showcase/SKILL.md`](../skills/design-os-drone-showcase/SKILL.md).
 
----
+## Build
 
-## 1. Generate & Scaffold
+> "Turn this product clip into a scroll-scrubbed scene, the way the OPAH ONE page does it."
 
-> "Scaffold a hardware launch showcase page with scroll-scrubbed exploded assembly stages and BOM specification tables."
+> "Add part callouts to the last frame of my exploded view, with keyboard support."
 
-## 2. Audit & Verify
+## Fix
 
-> "Generate 2:1 axonometric technical callout diagrams highlighting propulsion ducts, flight controller stack, and mass budget."
+> "Give my scroll scenes a proper prefers-reduced-motion version."
 
-## 3. Export & Automate
+> "My scroll scene stutters on phones. Compare its setup with the OPAH ONE page."
 
-> "Verify our hardware product page against the DESIGN:OS 10-gate SEO, AEO, and GEO discovery harness."
-
----
-
-## 4. CLI & Diagnostic Commands
+## Check
 
 ```bash
-# Run deterministic offline self-check
-python3 scripts/self_check.py
-
-# Run primary domain verification / workflow
-python3 scripts/self_check.py
-
-# Run primary CLI command
-python3 scripts/self_check.py
+python3 scripts/self_check.py   # files, links, frame counts, manifests
+node --test                     # scenes, reveals, and the self-check itself
 ```
