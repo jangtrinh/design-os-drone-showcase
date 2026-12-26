@@ -212,7 +212,9 @@
    SAU khối ghim thật ở trên nên thắng khi cả hai điều kiện cùng đúng. */
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
   .scrub--film .scrub__stage { position: relative; height: auto; aspect-ratio: 4 / 5; }
-  .scrub--film .scrub__story { margin-top: 0; }
+  /* Engine ghi min-height N×100dvh thẳng lên thẻ để có quãng cuộn; ở đây không
+     cuộn theo cảnh nên quãng đó chỉ là 2-3 màn hình trắng. */
+  .scrub--film .scrub__story { margin-top: 0; min-height: 0 !important; }
   .scrub--film .scrub__chapter { min-height: auto; }
   .scrub--film .scrub__chapter-pin { position: relative; min-height: auto; }
   .scrub--film .scrub__copy { opacity: 1; }
