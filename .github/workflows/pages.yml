@@ -5,6 +5,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -12,14 +13,22 @@ permissions:
   pages: write
   id-token: write
 
-# Một lần deploy tại một thời điểm; không huỷ lần đang chạy giữa chừng.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
-  deploy:
+  check:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/self_check.py
+      - run: node --test
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # Một lần deploy tại một thời điểm; không huỷ lần đang chạy giữa chừng.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -27,10 +36,6 @@ jobs:
       - uses: actions/checkout@v4
 
       # Trang không có bước build: HTML/CSS/JS thuần, font + GSAP + icon đã vendored.
-      # Nếu bước này hỏng thì lỗi nằm ở đường dẫn, không phải ở toolchain.
-      - name: Verify the entry point exists
-        run: test -f site/index.html
-
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
