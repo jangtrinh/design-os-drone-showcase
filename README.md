@@ -27,7 +27,7 @@ Three film scenes play as you scroll, an exploded view opens into six part callo
 
 ## Why this exists
 
-Product pages that move with the scroll usually mean a heavy 3D bundle or a video that cannot be scrubbed smoothly. This page shows a lighter way: WebP frames drawn to a canvas by one 294-line engine that never touches the rest of the page.
+Product pages that move with the scroll usually mean a heavy 3D bundle or a video that cannot be scrubbed smoothly. This page shows a lighter way: WebP frames drawn to a canvas by one 298-line engine that never touches the rest of the page.
 
 | Question | What this page does |
 | :--- | :--- |

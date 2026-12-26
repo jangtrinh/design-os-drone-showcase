@@ -111,7 +111,7 @@ Không thêm token nào khác. Không sửa giá trị token đang có.
    Nội dung mô tả giữ nguyên, chỉ đổi thứ tự và số. Số này phải khớp tuyệt đối với `POINTS` trong `page.js`.
 3. **Colophon** (`#built`): tag đổi thành `05 — Hồ sơ bản vẽ`. Thêm một hàng khung tên ở
    cuối section, dùng lại ngữ pháp `.row`, mang nội dung đang nằm ở footer:
-   `343 frame WebP · engine Tenant 294 dòng · GSAP 3.15 · 0 dependency khác`.
+   `343 frame WebP · engine Tenant 298 dòng · GSAP 3.15 · 0 dependency khác`.
 4. **Footer** rút còn một dòng: mark + `trang mẫu dựng để trình diễn Design:OS`. Bỏ `.foot__b`.
 5. Không thêm markup cho hero fold ở đây — `page.js` dựng nó (xem T3.4), vì nó phải nằm
    trong `.scrub__stage` mới ghim được.
