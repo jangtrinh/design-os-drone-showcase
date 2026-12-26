@@ -33,7 +33,7 @@ test('the repository passes as it is', () => {
 
 const breakages = {
   'the page is missing': [drop('site/index.html'), 'site/index.html'],
-  'a page script is missing': [drop('site/page.js'), 'page.js'],
+  'a page script is missing': [drop('site/motion.js'), 'motion.js'],
   'a frame in the middle of a scene is missing': [drop('site/assets/hero/0050.webp'), 'assets/hero/'],
   'a preview frame is missing': [drop('site/assets/fly-lq/0096.webp'), 'assets/fly-lq/'],
   'a font is missing': [drop('site/fonts/be-vietnam-pro-latin-400-normal.woff2'), 'latin-400'],
@@ -42,8 +42,10 @@ const breakages = {
   'the page states a wrong engine size': [(dir) => appendFileSync(join(dir, 'site/scrub-section.js'), '\n// more\n'), '294'],
   'the plugin manifest is missing': [drop('.claude-plugin/plugin.json'), '.claude-plugin/plugin.json'],
   'manifests disagree on the version': [swap('.codex-plugin/plugin.json', '"version": "1.0.0"', '"version": "1.1.0"'), 'version'],
+  'a manifest is not an object': [(dir) => writeFileSync(join(dir, '.codex-plugin/plugin.json'), '[]'), '.codex-plugin/plugin.json'],
   'the skill has no description': [(dir) => writeFileSync(join(dir, SKILL), '---\nname: design-os-drone-showcase\n---\n'), 'description'],
   'the README links to a missing file': [drop('docs/cookbook.md'), 'docs/cookbook.md'],
+  'the README links to a section of a missing file': [(dir) => appendFileSync(join(dir, 'README.md'), '\n[gone](docs/gone.md#part)\n'), 'docs/gone.md'],
   'the two doctor commands differ': [(dir) => appendFileSync(join(dir, 'prompts/doctor.md'), 'x'), 'doctor'],
 };
 for (const [name, [breakIt, clue]] of Object.entries(breakages)) {

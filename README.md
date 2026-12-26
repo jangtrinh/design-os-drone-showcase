@@ -32,9 +32,9 @@ Product pages that move with the scroll usually mean a heavy 3D bundle or a vide
 | Question | What this page does |
 | :--- | :--- |
 | **How much does it load?** | Two sizes per frame. The 480 px one paints first, the 1600 px one replaces it, and only frames near the current scroll position are fetched. Phones get the small size only. |
-| **What if someone turns motion off?** | Each step of a scene shows one sharp still instead of the film. Nothing moves by itself. |
+| **What if someone turns motion off?** | Each step of a scene shows one sharp still instead of the film (on a phone, one still per scene). Nothing moves by itself. |
 | **Can search engines and screen readers use it?** | The specs are a real HTML table, the scenes have text equivalents, and the callouts are real buttons. |
-| **Does it track anyone?** | The skill and scripts make no network calls ([`PRIVACY.md`](PRIVACY.md)). The live page loads one third-party script, the Buy Me a Coffee button. |
+| **Does it track anyone?** | The skill and scripts send no data ([`PRIVACY.md`](PRIVACY.md)). The live page loads one third-party script, the Buy Me a Coffee button. |
 
 ---
 
@@ -91,7 +91,7 @@ node --test
 | :--- | :--- | :--- |
 | **Scroll-scrubbed scene** from any clip | `pipeline/extract-frames.sh`, `site/scrub-section.js`, `site/scrub-section.css` | Self-check counts every frame in both sizes |
 | **Part callouts** on the final frame | `site/page.js`, `site/anno.css` | Tests cover when they appear, with and without motion |
-| **Stills for reduced motion** | `site/page.js` | Tests cover each step on desktop and phone |
+| **Stills for reduced motion** | `site/page.js` | Tests cover every step on a wide screen and the single still on a phone |
 | **Reveals for static sections** | `site/motion.js` (GSAP and IntersectionObserver) | Tests cover short, tall and zoomed screens |
 
 ---
@@ -305,7 +305,7 @@ This repository's own license covers its code and copy, not the assets above and
 
 - **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md) for pull request guidelines and checks (`python3 scripts/self_check.py` and `node --test`).
 - **Code of Conduct**: Governed by [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
-- **Security & Privacy**: the skill and scripts send nothing — see [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md).
+- **Security & Privacy**: the skill and scripts send no data — see [`SECURITY.md`](SECURITY.md) and [`PRIVACY.md`](PRIVACY.md).
 - **Changelog & LLM Index**: Track releases in [`CHANGELOG.md`](CHANGELOG.md) and machine-readable index in [`llms.txt`](llms.txt).
 - **License**: [PolyForm Shield 1.0.0](LICENSE) © [Jang Trinh](https://github.com/jangtrinh). Free to use and modify, including for paid client work; you may not resell it or build a competing product from it.
 

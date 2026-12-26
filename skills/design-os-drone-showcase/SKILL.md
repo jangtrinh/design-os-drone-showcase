@@ -42,7 +42,7 @@ git clone --depth 1 https://github.com/jangtrinh/design-os-drone-showcase.git
 
 ## Rules that are easy to miss
 
-- **Reduced motion:** the engine then loads no film and keeps the first frame. Give every step its own still, as `showStills()` does, or the exploded view never appears.
+- **Reduced motion:** the engine then loads no film and keeps the first frame. Give every step its own still (one per scene where the copy is stacked below it), as `showStills()` does, or the exploded view never appears.
 - **Callouts** are placed in percent of the 16:9 frame, for one frame only. Show them only while that frame is on screen.
 - **Rebuilding on a breakpoint:** call every teardown first, including the ones for what you added.
 - **Lists taller than the screen:** a reveal that waits for a share of the element may never fire. See `isIn()` in `site/motion.js`.

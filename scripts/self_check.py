@@ -53,6 +53,9 @@ def check_manifests() -> None:
         except json.JSONDecodeError as exc:
             issues.append(f"invalid JSON in {rel}: {exc}")
             continue
+        if not isinstance(data, dict):
+            issues.append(f"{rel}: expected a JSON object")
+            continue
         if data.get("name") != NAME:
             issues.append(f'{rel}: name is {data.get("name")!r}, expected {NAME!r}')
         if "version" in data:
@@ -83,8 +86,8 @@ def check_page() -> None:
         elif not re.match(r"(https?|data):", target) and not (ROOT / "site" / target).is_file():
             issues.append(f"site/index.html: file not found: {target}")
     for sheet in sorted((ROOT / "site").glob("*.css")):
-        for target in re.findall(r"url\('([^')]+)'\)", sheet.read_text(encoding="utf-8")):
-            if not (ROOT / "site" / target).is_file():
+        for target in re.findall(r"url\(['\"]?([^'\")#?]+)", sheet.read_text(encoding="utf-8")):
+            if not re.match(r"(https?|data):", target) and not (ROOT / "site" / target).is_file():
                 issues.append(f"site/{sheet.name}: file not found: {target}")
 
     total = check_frames()
@@ -115,9 +118,9 @@ def check_frames() -> int:
 
 def check_readme_links() -> None:
     readme = read("README.md")
-    targets = re.findall(r"\]\(([^)#\s]+)\)", readme) + re.findall(r'(?:href|src)="([^"#]+)"', readme)
+    targets = re.findall(r"\]\(([^)#\s]+)", readme) + re.findall(r'(?:href|src)="([^"#]+)"', readme)
     for target in sorted(set(targets)):
-        if not re.match(r"https?:", target) and not (ROOT / target).exists():
+        if not re.match(r"(https?|mailto):", target) and not (ROOT / target).exists():
             issues.append(f"README.md: file not found: {target}")
 
 
